@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#100d12" />
+  <title>ASHEN — The Last Signal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+  <div id="game" aria-label="Ashen game">
+    <canvas id="world"></canvas>
+    <div class="vignette"></div><div class="grain"></div><div class="scanline"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Ashen home"><span class="brand-mark">A</span><span>ASHEN<small>THE LAST SIGNAL</small></span></a>
+      <div class="location"><i></i><span>THE SUNDERED REACH</span><b>ZONE 04 — OUTER WASTE</b></div>
+      <button class="icon-button" id="map-button" title="Map [M]"><span>⌖</span></button>
+      <button class="icon-button" id="pause-button" title="Pause [Esc]"><span>Ⅱ</span></button>
+    </header>
+    <aside class="quest-panel panel">
+      <div class="eyebrow"><span class="eyebrow-line"></span>ACTIVE CONTRACT <span class="quest-index">01 / 01</span></div>
+      <h1>THE LAST<br><em>SIGNAL</em></h1>
+      <p class="quest-copy">The old relay towers still hum beneath the storm. Bring the network back online.</p>
+      <div class="objectives">
+        <div class="objective" id="obj-relays"><span class="objective-icon">◇</span><span>Reactivate relay towers</span><b id="relay-count">0 / 3</b></div>
+        <div class="objective" id="obj-wraiths"><span class="objective-icon">✳</span><span>Clear the wraiths</span><b id="wraith-count">0 / 3</b></div>
+        <div class="objective" id="obj-relic"><span class="objective-icon">⬡</span><span>Recover the signal core</span><b id="relic-state">LOCKED</b></div>
+      </div>
+      <div class="quest-reward"><span>CONTRACT REWARD</span><b>450 XP <i>·</i> 120 SCRAP</b></div>
+    </aside>
+    <div class="top-right">
+      <div class="weather"><span class="weather-icon">☂</span><span>ACID RAIN<small>VISIBILITY: LOW</small></span></div>
+      <div class="daytime"><span>DAY</span><b>04:17</b></div>
+    </div>
+    <div class="compass"><div class="compass-label">N <b>·</b> E <b>·</b> S <b>·</b> W</div><div class="compass-needle"></div><div class="compass-target" id="compass-target">◆ RELAY</div></div>
+    <div class="interaction" id="interaction"><span class="keycap">E</span><span id="interaction-text">ACTIVATE RELAY</span></div>
+    <div class="toast" id="toast"><span class="toast-icon">✦</span><span id="toast-text">SIGNAL ACQUIRED</span></div>
+    <div class="level-toast" id="level-toast"><span>LEVEL UP</span><b>02</b><small>New weapon unlocked</small></div>
+    <div class="crosshair"><i></i><i></i><i></i><i></i><span></span></div>
+    <div class="hit-marker" id="hit-marker">×</div>
+    <div class="bottom-ui">
+      <div class="player-card panel">
+        <div class="portrait"><span>R</span><i></i></div>
+        <div class="player-info"><div class="player-name">ROOK <small>WASTELANDER</small></div><div class="level-row"><span>LVL <b id="level-num">01</b></span><div class="xp-track"><i id="xp-bar"></i></div><small id="xp-count">120 / 300 XP</small></div></div>
+        <div class="vitals"><div class="vital-label"><span>VITALS</span><b id="health-value">100</b></div><div class="health-track"><i id="health-bar"></i></div></div>
+      </div>
+      <div class="weapon-card panel"><div class="weapon-top"><div><span class="weapon-type">SIDEARM <i>·</i> SEMI-AUTO</span><h2 id="weapon-name">IRONHAND</h2></div><div class="weapon-icon">⌁</div></div><div class="ammo-row"><b id="ammo-current">12</b><span>/</span><span id="ammo-reserve">48</span><small>AMMO</small><span class="reload-note" id="reload-note">R RELOAD</span></div><div class="weapon-slots"><span class="slot active"><b>1</b><i>⌁</i></span><span class="slot" id="slot-two"><b>2</b><i>▰</i></span><span class="slot"><b>3</b><i>◈</i></span><span class="slot-hint">SCROLL TO SWITCH</span></div></div>
+      <div class="resource-card panel"><div class="resource"><span class="resource-symbol">▧</span><span><b id="scrap-count">035</b><small>SCRAP</small></span></div><div class="resource-sep"></div><div class="resource"><span class="resource-symbol cyan">⌬</span><span><b id="core-count">00</b><small>CORES</small></span></div></div>
+      <div class="control-hint"><span><b>W A S D</b> MOVE</span><span><b>SHIFT</b> SPRINT</span><span><b>SPACE</b> JUMP</span><span><b>CLICK</b> FIRE</span><span><b>E</b> INTERACT</span></div>
+    </div>
+    <div class="minimap panel"><div class="map-heading">FIELD SCAN <span>● LIVE</span></div><canvas id="map-canvas" width="180" height="180"></canvas><span class="map-player"></span><div class="map-north">N</div></div>
+    <div class="damage-flash" id="damage-flash"></div>
+    <div class="modal" id="intro-modal">
+      <div class="modal-backdrop"></div><div class="intro-card">
+        <div class="intro-kicker"><span></span> A FIELD REPORT — 04:17 AM</div>
+        <h2>THE WORLD<br>WENT <em>QUIET.</em></h2>
+        <p>Three relay towers. One dead network. And something moving in the rain. Bring the signal back, and find out what answered.</p>
+        <div class="intro-stats"><span><b>01</b> SURVIVOR</span><span><b>03</b> RELAY TOWERS</span><span><b>UNKNOWN</b> THREAT</span></div>
+        <button class="primary-button" id="play-button">ENTER THE REACH <span>→</span></button>
+        <div class="intro-foot">WASD MOVE <i>·</i> MOUSE AIM <i>·</i> CLICK FIRE</div>
+      </div>
+    </div>
+    <div class="modal hidden" id="pause-modal"><div class="modal-backdrop"></div><div class="pause-card"><div class="intro-kicker"><span></span> FIELD STATUS</div><h2>PAUSED<span>.</span></h2><p>The storm is still waiting.</p><button class="primary-button" id="resume-button">RETURN TO THE REACH <span>→</span></button><div class="pause-controls">WASD MOVE · CLICK FIRE · E INTERACT · 1 / 2 SWITCH WEAPONS</div></div></div>
+    <div class="modal hidden" id="complete-modal"><div class="modal-backdrop"></div><div class="pause-card"><div class="intro-kicker"><span></span> CONTRACT COMPLETE</div><h2>SIGNAL<br><em>RESTORED.</em></h2><p>You brought the network back. Something out there heard it.</p><button class="primary-button" id="again-button">RETURN TO THE REACH <span>→</span></button><div class="pause-controls">CONTRACT REWARD · 450 XP · 120 SCRAP</div></div></div>
+    <div class="mobile-controls"><div class="move-pad"><button data-move="forward">▲</button><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div><div class="mobile-actions"><button id="mobile-fire">FIRE</button><button id="mobile-interact">USE</button><button id="mobile-jump">↑</button></div></div>
+  </div>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
